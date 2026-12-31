@@ -12,7 +12,7 @@ on:
         default: false
         type: boolean
       live_alert:
-        description: Send one currently available real slot, even if already alerted
+        description: Send the earliest currently available real slot for each service
         required: false
         default: false
         type: boolean
@@ -45,7 +45,7 @@ jobs:
       - name: Send Telegram formatting test
         if: ${{ inputs.test_alert }}
         run: python3 heilbronn_monitor.py --test-alert
-      - name: Send one currently available real slot
+      - name: Send earliest available real slot per service
         if: ${{ inputs.live_alert && !inputs.test_alert }}
         run: python3 heilbronn_monitor.py --send-earliest-current-slot
       - name: Check for slots

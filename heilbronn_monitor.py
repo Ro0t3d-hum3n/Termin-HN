@@ -246,13 +246,22 @@ def check_once(force_earliest=False):
                 raise RuntimeError(f"{label} / {calendar_name}: availability lookup failed: {exc}") from exc
 
     if force_earliest:
-        new_slots = [min(available_slots, key=lambda slot: (slot[3], slot[4], slot[0]))] if available_slots else []
+        earliest = {}
+        for slot in available_slots:
+            service_id = int(slot[0].split("|", 1)[0])
+            if service_id not in earliest or (slot[3], slot[4], slot[0]) < (earliest[service_id][3], earliest[service_id][4], earliest[service_id][0]):
+                earliest[service_id] = slot
+        if earliest:
+            send_alert(list(earliest.values()), current=True)
+        else:
+            print("No currently available slots")
+        # A manual live preview must not change the regular monitor's alert state.
+        return
 
     if not new_slots:
-        message = "no currently available slots" if force_earliest else "no newly available slots"
-        print(f"{dt.datetime.now(HEILBRONN_TZ).isoformat(timespec='seconds')} — {message}")
+        print(f"{dt.datetime.now(HEILBRONN_TZ).isoformat(timespec='seconds')} — no newly available slots")
     else:
-        send_alert(new_slots, current=force_earliest)
+        send_alert(new_slots)
         for key, *_rest in new_slots:
             if key not in previous:
                 current[key] = now
@@ -269,7 +278,7 @@ def main():
     group.add_argument("--daemon", action="store_true", help="check continuously, every 60 seconds by default")
     group.add_argument("--list-services", action="store_true", help="print services visible on the public booking page")
     group.add_argument("--test-alert", action="store_true", help="send a clearly labeled sample Telegram alert")
-    group.add_argument("--send-earliest-current-slot", action="store_true", help="send one currently bookable slot, regardless of alert cooldown")
+    group.add_argument("--send-earliest-current-slot", action="store_true", help="send the earliest currently bookable slot for each service")
     args = parser.parse_args()
     if args.list_services:
         list_services()
