@@ -27,7 +27,7 @@ jobs:
     environment: termin
     timeout-minutes: 5
     env:
-      HBN_LOOKAHEAD: "180"
+      HBN_LOOKAHEAD: "365"
       HBN_TG_TOKEN: ${{ secrets.HBN_TG_TOKEN }}
       HBN_TG_CHAT: ${{ secrets.HBN_TG_CHAT }}
     steps:
